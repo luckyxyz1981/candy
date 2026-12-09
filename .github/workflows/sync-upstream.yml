@@ -19,6 +19,9 @@ jobs:
 
       - name: Add upstream remote & sync
         run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          
           UPSTREAM_REPO="https://github.com/cmliu/edgetunnel.git"
           UPSTREAM_BRANCH="main"
           LOCAL_BRANCH="main"
@@ -27,6 +30,6 @@ jobs:
           git checkout "$LOCAL_BRANCH"
           git merge --ff-only "upstream/$UPSTREAM_BRANCH"
           
-          # 空提交，用来触发 Cloudflare 部署
+          # 空提交触发
           git commit --allow-empty -m "trigger cf deploy"
           git push origin "$LOCAL_BRANCH"
