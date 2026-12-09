@@ -1,0 +1,32 @@
+name: Sync Upstream Fork
+on:
+  schedule:
+    # UTC 时间，下面是每天早上 8 点（北京时间 16 点），按需改 cron
+    - cron: "0 8 * * *"
+  # 支持网页手动触发
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout your repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add upstream remote & sync
+        run: |
+          # ========== 修改这里为你的上游仓库 ==========
+          UPSTREAM_REPO="https://github.com/cmliu/edgetunnel.git"
+          UPSTREAM_BRANCH="main"
+          LOCAL_BRANCH="main"
+          # ===========================================
+          git remote add upstream "$UPSTREAM_REPO"
+          git fetch upstream
+          git checkout "$LOCAL_BRANCH"
+          # 仅快进合并，有冲突不会强行覆盖，避免搞坏你的仓库
+          git merge --ff-only "upstream/$UPSTREAM_BRANCH"
+          git push origin "$LOCAL_BRANCH"
