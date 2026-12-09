@@ -19,14 +19,14 @@ jobs:
 
       - name: Add upstream remote & sync
         run: |
-          # ========== 修改这里为你的上游仓库 ==========
           UPSTREAM_REPO="https://github.com/cmliu/edgetunnel.git"
           UPSTREAM_BRANCH="main"
           LOCAL_BRANCH="main"
-          # ===========================================
-          git remote add upstream "$UPSTREAM_REPO"
+          git remote add upstream "$UPSTREAM_REPO" || true
           git fetch upstream
           git checkout "$LOCAL_BRANCH"
-          # 仅快进合并，有冲突不会强行覆盖，避免搞坏你的仓库
           git merge --ff-only "upstream/$UPSTREAM_BRANCH"
+          
+          # 空提交，用来触发 Cloudflare 部署
+          git commit --allow-empty -m "trigger cf deploy"
           git push origin "$LOCAL_BRANCH"
